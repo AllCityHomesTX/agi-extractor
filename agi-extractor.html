@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Intelligence — MLS Extractor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#102548;--olive:#2C3426;--tan:#CCB091;--gold:#C9A84C;
+  --gold-l:#fdf7e3;--gold-d:#9a7628;--offwhite:#F0EDE8;--white:#fff;
+  --charcoal:#211F1F;--midgray:#8A8880;
+  --g100:#f5f4f2;--g200:#e6e4e0;--g300:#ccc9c4;--g600:#666360;--g800:#2a2a2a;
+  --red:#b03025;--red-l:#fdf0ef;--orange:#c96b1a;--orange-l:#fdf2e8;
+  --green:#236b3e;--green-l:#edf7f2;--blue:#1e5fa0;--blue-l:#eef4fb;
+  --r:12px;--r-sm:8px;--sh:0 1px 4px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{font-family:'Open Sans',system-ui,sans-serif;background:var(--offwhite);color:var(--charcoal);min-height:100vh}
+h1,h2,h3,h4{font-family:'Lato',sans-serif}
+nav{background:var(--navy);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 16px rgba(0,0,0,.25);position:sticky;top:0;z-index:100}
+.nav-logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.nav-mark{width:28px;height:28px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--navy);font-size:12px;font-family:'Lato',sans-serif}
+.nav-name{color:#fff;font-weight:700;font-size:14px;font-family:'Lato',sans-serif}
+.nav-name em{color:var(--gold);font-style:normal}
+.nav-chip{background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);color:var(--gold);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.page{max-width:1100px;margin:0 auto;padding:32px 24px 80px}
+.hero{margin-bottom:28px}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--gold-d);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.hero-eyebrow::before{content:'';width:20px;height:2px;background:var(--gold);border-radius:2px}
+.hero h1{font-size:30px;font-weight:900;color:var(--navy);letter-spacing:-.5px;margin-bottom:6px}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero p{font-size:13.5px;color:var(--midgray);max-width:520px;line-height:1.6}
+.instructions{background:var(--navy);border-radius:var(--r);padding:18px 22px;margin-bottom:24px;display:flex;align-items:flex-start;gap:14px}
+.inst-icon{font-size:26px;flex-shrink:0;margin-top:2px}
+.inst-text h3{font-size:13px;font-weight:800;color:#fff;margin-bottom:4px}
+.inst-text p{font-size:12px;color:rgba(255,255,255,.55);line-height:1.6}
+.inst-text strong{color:var(--tan)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--white);border:1px solid var(--g200);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);text-align:center}
+.stat-v{font-size:26px;font-weight:900;color:var(--navy);font-family:'Lato',sans-serif}
+.stat-l{font-size:10px;color:var(--midgray);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media(max-width:860px){.main-grid{grid-template-columns:1fr}}
+.panel{background:var(--white);border:1px solid var(--g200);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.panel-hdr{padding:14px 18px;border-bottom:1px solid var(--g200);background:var(--g100);display:flex;align-items:center;gap:8px}
+.panel-hdr h3{font-size:13.5px;font-weight:800;color:var(--navy)}
+.step-num{background:var(--navy);color:var(--gold);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;font-family:'Lato',sans-serif}
+.panel-body{padding:18px}
+.drop-zone{border:2px dashed var(--g300);border-radius:var(--r-sm);padding:32px 18px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:var(--g100)}
+.drop-zone:hover,.drop-zone.over{border-color:var(--gold);background:var(--gold-l)}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{font-size:34px;margin-bottom:8px;display:block}
+.drop-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.drop-sub{font-size:12px;color:var(--midgray)}
+.drop-fmts{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.fmt{background:var(--white);border:1px solid var(--g200);border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.3px}
+.preview-strip{margin-top:12px;display:none;align-items:center;gap:10px;padding:9px 12px;background:var(--gold-l);border:1px solid rgba(201,168,76,.3);border-radius:var(--r-sm)}
+.preview-strip.show{display:flex}
+.prev-thumb{width:44px;height:44px;object-fit:cover;border-radius:5px;border:1px solid var(--g200);flex-shrink:0}
+.prev-pdf{width:44px;height:44px;border-radius:5px;border:1px solid var(--g200);flex-shrink:0;background:var(--red-l);display:flex;align-items:center;justify-content:center;font-size:18px}
+.prev-name{font-size:12px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.prev-size{font-size:11px;color:var(--midgray);margin-top:1px}
+.prev-clear{background:none;border:none;color:var(--midgray);cursor:pointer;font-size:15px;padding:2px;flex-shrink:0}
+.prev-clear:hover{color:var(--red)}
+.src-select{margin-top:12px}
+.src-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--midgray);margin-bottom:7px}
+.src-pills{display:flex;flex-wrap:wrap;gap:5px}
+.src-pill{background:var(--g100);border:1.5px solid var(--g200);color:var(--g600);padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;font-family:'Open Sans',sans-serif}
+.src-pill:hover{border-color:var(--tan);color:var(--navy)}
+.src-pill.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.extract-btn{width:100%;margin-top:12px;background:var(--navy);color:#fff;border:none;border-radius:var(--r-sm);padding:12px 18px;font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;font-family:'Open Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px}
+.extract-btn:hover:not(:disabled){background:var(--olive)}
+.extract-btn:disabled{background:var(--g300);cursor:not-allowed;color:var(--g600)}
+.loading{margin-top:12px;display:none;text-align:center;padding:16px}
+.loading.show{display:block}
+.spinner{width:34px;height:34px;border:3px solid var(--g200);border-top-color:var(--navy);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-status{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:3px}
+.load-sub{font-size:11px;color:var(--midgray)}
+.load-steps{display:flex;flex-direction:column;gap:4px;margin-top:12px;text-align:left}
+.lstep{font-size:12px;color:var(--midgray);display:flex;align-items:center;gap:7px;padding:3px 0}
+.lstep.done{color:var(--green)}
+.lstep.active{color:var(--navy);font-weight:700}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--g300);flex-shrink:0}
+.lstep.done .ldot{background:var(--green)}
+.lstep.active .ldot{background:var(--navy);animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.error-box{background:var(--red-l);border:1px solid var(--red);border-radius:var(--r-sm);padding:12px 14px;margin-top:12px;display:none}
+.error-box.show{display:block}
+.error-box h4{font-size:13px;font-weight:700;color:var(--red);margin-bottom:3px}
+.error-box p{font-size:12px;color:var(--g600);line-height:1.5}
+.src-img-prev{margin-top:12px;display:none}
+.src-img-prev.show{display:block}
+.src-img-prev img{width:100%;border-radius:var(--r-sm);border:1px solid var(--g200);max-height:200px;object-fit:contain;background:var(--g100)}
+.result-panel{display:none}
+.result-panel.show{display:block}
+.editor-hdr{background:var(--navy);padding:14px 18px;display:flex;align-items:center;gap:8px}
+.editor-hdr h3{font-size:13.5px;font-weight:800;color:#fff;flex:1}
+.conf-badge{font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px}
+.conf-high{background:var(--green-l);color:var(--green)}
+.conf-med{background:var(--gold-l);color:var(--gold-d)}
+.conf-low{background:var(--red-l);color:var(--red)}
+.editor-body{padding:18px}
+.ec-card{background:var(--g100);border:1px solid var(--g200);border-radius:var(--r-sm);padding:13px 15px;margin-bottom:14px}
+.ec-addr{font-size:16px;font-weight:900;color:var(--navy);margin-bottom:2px;font-family:'Lato',sans-serif}
+.ec-sub{font-size:11px;color:var(--midgray);margin-bottom:8px}
+.ec-price{font-size:24px;font-weight:900;color:var(--charcoal);font-family:'Lato',sans-serif;letter-spacing:-.3px;margin-bottom:8px}
+.ec-price .was{font-size:13px;text-decoration:line-through;color:var(--midgray);margin-left:6px;font-weight:400}
+.ec-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}
+.ec-stat{background:var(--white);border-radius:6px;padding:6px;text-align:center;border:1px solid var(--g200)}
+.ec-sv{font-size:14px;font-weight:800;color:var(--charcoal);font-family:'Lato',sans-serif}
+.ec-sl{font-size:9px;color:var(--midgray);text-transform:uppercase;letter-spacing:.3px;margin-top:1px}
+.ec-flags{display:flex;flex-wrap:wrap;gap:4px}
+.ecf{font-size:10px;font-weight:700;padding:2px 6px;border-radius:7px}
+.ecf-red{background:var(--red-l);color:var(--red)}
+.ecf-orange{background:var(--orange-l);color:var(--orange)}
+.ecf-green{background:var(--green-l);color:var(--green)}
+.ecf-blue{background:var(--blue-l);color:var(--blue)}
+.sec-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--midgray);margin:12px 0 7px;padding-bottom:4px;border-bottom:1px solid var(--g200)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field.full{grid-column:1/-1}
+.field label{font-size:10.5px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select,.field textarea{border:1.5px solid var(--g200);border-radius:7px;padding:7px 10px;font-size:13px;font-family:'Open Sans',sans-serif;color:var(--charcoal);outline:none;transition:border .18s;background:var(--white)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy)}
+.field input.unc{border-color:var(--orange);background:var(--orange-l)}
+.field input.unc:focus{border-color:var(--navy);background:var(--white)}
+.unc-hint{font-size:10px;color:var(--orange);font-weight:600;margin-top:2px}
+.field textarea{resize:vertical;min-height:60px;line-height:1.5}
+.flags-list{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.flag-row{display:flex;align-items:center;gap:6px}
+.flag-sel{border:1.5px solid var(--g200);border-radius:6px;padding:5px 7px;font-size:12px;font-family:'Open Sans',sans-serif;color:var(--charcoal);outline:none;background:var(--white);cursor:pointer;flex-shrink:0}
+.flag-inp{flex:1;border:1.5px solid var(--g200);border-radius:6px;padding:6px 9px;font-size:12px;font-family:'Open Sans',sans-serif;color:var(--charcoal);outline:none;transition:border .18s}
+.flag-inp:focus{border-color:var(--navy)}
+.flag-rm{background:none;border:none;color:var(--midgray);cursor:pointer;font-size:13px;padding:3px;flex-shrink:0}
+.flag-rm:hover{color:var(--red)}
+.add-flag{background:none;border:1.5px dashed var(--g300);border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;color:var(--midgray);transition:all .18s;font-family:'Open Sans',sans-serif;width:100%;text-align:left}
+.add-flag:hover{border-color:var(--gold);color:var(--gold-d)}
+.action-row{display:flex;gap:8px;margin-top:16px}
+.btn-add{flex:1;background:var(--gold);color:var(--navy);border:none;border-radius:var(--r-sm);padding:11px 14px;font-size:13.5px;font-weight:800;cursor:pointer;transition:all .2s;font-family:'Open Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-add:hover{background:#d4a83c}
+.btn-new{background:transparent;border:1.5px solid var(--g200);color:var(--g600);border-radius:var(--r-sm);padding:11px 12px;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .18s;font-family:'Open Sans',sans-serif}
+.btn-new:hover{border-color:var(--navy);color:var(--navy)}
+.btn-json{background:transparent;border:1.5px solid var(--g200);color:var(--g600);border-radius:var(--r-sm);padding:11px 12px;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .18s;font-family:'Open Sans',sans-serif}
+.btn-json:hover{border-color:var(--olive);color:var(--olive)}
+.queue-panel{background:var(--white);border:1px solid var(--g200);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-top:24px}
+.queue-hdr{padding:13px 18px;border-bottom:1px solid var(--g200);background:var(--g100);display:flex;align-items:center;justify-content:space-between}
+.queue-hl{display:flex;align-items:center;gap:8px}
+.queue-hl h3{font-size:13.5px;font-weight:800;color:var(--navy)}
+.q-count{background:var(--navy);color:var(--gold);border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;min-width:22px;text-align:center}
+.q-actions{display:flex;gap:7px}
+.qbtn{background:var(--navy);color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;transition:all .18s;font-family:'Open Sans',sans-serif}
+.qbtn:hover{background:var(--olive)}
+.qbtn.sec{background:transparent;border:1.5px solid var(--g200);color:var(--g600)}
+.qbtn.sec:hover{border-color:var(--navy);color:var(--navy)}
+.queue-body{padding:14px 18px}
+.q-empty{text-align:center;padding:28px;color:var(--midgray)}
+.q-empty p{font-size:15px;font-weight:600;margin-bottom:3px;color:var(--g800)}
+.q-empty span{font-size:12px}
+.q-list{display:flex;flex-direction:column;gap:7px}
+.q-item{display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--g100);border:1px solid var(--g200);border-radius:var(--r-sm)}
+.q-num{background:var(--navy);color:var(--gold);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;font-family:'Lato',sans-serif}
+.q-info{flex:1;min-width:0}
+.q-addr{font-size:13px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-meta{font-size:11px;color:var(--midgray);margin-top:1px}
+.q-price{font-size:13.5px;font-weight:800;color:var(--charcoal);font-family:'Lato',sans-serif;flex-shrink:0}
+.q-rm{background:none;border:none;color:var(--midgray);cursor:pointer;font-size:13px;padding:3px;flex-shrink:0}
+.q-rm:hover{color:var(--red)}
+.qs{display:inline-block;padding:1px 6px;border-radius:6px;font-size:9.5px;font-weight:700;text-transform:uppercase;margin-left:5px}
+.qs-active{background:var(--green-l);color:var(--green)}
+.qs-bom{background:var(--orange-l);color:var(--orange)}
+.qs-price-cut{background:var(--blue-l);color:var(--blue)}
+.modal-ov{position:fixed;inset:0;z-index:200;background:rgba(16,37,72,.88);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .22s}
+.modal-ov.show{opacity:1;pointer-events:all}
+.modal{background:var(--white);border-radius:14px;padding:26px;max-width:700px;width:92%;max-height:82vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.3)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.modal-hdr h3{font-size:16px;font-weight:900;color:var(--navy)}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--midgray);padding:2px}
+.modal-body{flex:1;overflow-y:auto}
+.json-out{background:var(--charcoal);border-radius:var(--r-sm);padding:14px;font-family:'Courier New',monospace;font-size:11.5px;color:#a8c4ff;line-height:1.55;overflow-x:auto;white-space:pre}
+.modal-footer{display:flex;gap:8px;margin-top:12px;border-top:1px solid var(--g200);padding-top:12px}
+.mbtn{flex:1;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Open Sans',sans-serif}
+.mbtn:hover{background:var(--olive)}
+.mbtn.sec{background:transparent;border:1.5px solid var(--g200);color:var(--g600)}
+.mbtn.sec:hover{border-color:var(--navy);color:var(--navy)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(12px);z-index:300;background:var(--charcoal);color:#fff;padding:10px 20px;border-radius:25px;font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.3);opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;font-family:'Open Sans',sans-serif}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-mark">AgI</div>
+    <span class="nav-name">Agent <em>Intelligence</em></span>
+  </a>
+  <span class="nav-chip">MLS Extractor · Beta</span>
+</nav>
+
+<div class="page">
+  <div class="hero">
+    <div class="hero-eyebrow">Agent Intelligence Platform</div>
+    <h1>MLS <em>Screenshot Extractor</em></h1>
+    <p>Upload any MLS screenshot or listing printout. AI reads it and builds your property card in seconds — no manual data entry.</p>
+  </div>
+
+  <div class="instructions">
+    <div class="inst-icon">📋</div>
+    <div class="inst-text">
+      <h3>How it works</h3>
+      <p>Upload a <strong>Matrix, Flexmls, Zillow, or HAR.com</strong> screenshot or PDF. Claude reads the listing, extracts every field, scores seller motivation, generates intelligence flags, and queues it for your tour dashboard. Review each card before confirming.</p>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-v" id="sExtracted">0</div><div class="stat-l">Extracted Today</div></div>
+    <div class="stat-card"><div class="stat-v" id="sQueued">0</div><div class="stat-l">In Tour Queue</div></div>
+    <div class="stat-card"><div class="stat-v" id="sConf">—</div><div class="stat-l">Avg. Confidence</div></div>
+  </div>
+
+  <div class="main-grid">
+    <!-- UPLOAD PANEL -->
+    <div>
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="step-num">1</div>
+          <h3>Upload MLS Listing</h3>
+        </div>
+        <div class="panel-body">
+          <div class="drop-zone" id="dropZone">
+            <input type="file" id="fileInput" accept="image/*,.pdf" onchange="handleFile(event)">
+            <span class="drop-icon">📤</span>
+            <div class="drop-title">Drop screenshot or PDF here</div>
+            <div class="drop-sub">or click to browse files</div>
+            <div class="drop-fmts">
+              <span class="fmt">PNG</span><span class="fmt">JPG</span><span class="fmt">PDF</span><span class="fmt">WEBP</span>
+            </div>
+          </div>
+
+          <div class="preview-strip" id="prevStrip"></div>
+          <div class="src-img-prev" id="imgPrev"><img id="imgEl" src="" alt=""></div>
+
+          <div class="src-select" style="margin-top:12px">
+            <div class="src-lbl">MLS Source (optional — improves accuracy)</div>
+            <div class="src-pills">
+              <button class="src-pill" onclick="setSrc(this,'matrix')">Matrix</button>
+              <button class="src-pill" onclick="setSrc(this,'flexmls')">Flexmls</button>
+              <button class="src-pill" onclick="setSrc(this,'zillow')">Zillow</button>
+              <button class="src-pill" onclick="setSrc(this,'redfin')">Redfin</button>
+              <button class="src-pill" onclick="setSrc(this,'realtor')">Realtor.com</button>
+              <button class="src-pill" onclick="setSrc(this,'har')">HAR.com</button>
+              <button class="src-pill" onclick="setSrc(this,'other')">Other</button>
+            </div>
+          </div>
+
+          <button class="extract-btn" id="extractBtn" onclick="doExtract()" disabled>
+            🔍 Extract Property Data
+          </button>
+
+          <div class="loading" id="loadingEl">
+            <div class="spinner"></div>
+            <div class="load-status" id="loadStatus">Reading listing...</div>
+            <div class="load-sub">Claude is analyzing your screenshot</div>
+            <div class="load-steps">
+              <div class="lstep" id="ls0"><div class="ldot"></div>Reading image content</div>
+              <div class="lstep" id="ls1"><div class="ldot"></div>Extracting property fields</div>
+              <div class="lstep" id="ls2"><div class="ldot"></div>Scoring seller motivation</div>
+              <div class="lstep" id="ls3"><div class="ldot"></div>Generating intelligence flags</div>
+              <div class="lstep" id="ls4"><div class="ldot"></div>Building property card</div>
+            </div>
+          </div>
+
+          <div class="error-box" id="errBox">
+            <h4>Extraction failed</h4>
+            <p id="errMsg">Unable to read this image. Try a clearer screenshot with the full listing visible.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT PANEL -->
+    <div class="result-panel" id="resultPanel">
+      <div class="panel">
+        <div class="editor-hdr">
+          <div class="step-num" style="background:var(--gold);color:var(--navy)">2</div>
+          <h3>Review &amp; Confirm</h3>
+          <span class="conf-badge conf-high" id="confBadge">High Confidence</span>
+        </div>
+        <div class="editor-body">
+          <div class="ec-card" id="ecCard"></div>
+
+          <div class="sec-lbl">Core Fields</div>
+          <div class="fgrid">
+            <div class="field full"><label>Street Address</label><input type="text" id="f_address" placeholder="123 Main St"></div>
+            <div class="field full"><label>City, State ZIP</label><input type="text" id="f_city" placeholder="San Antonio, TX 78212"></div>
+            <div class="field"><label>MLS #</label><input type="text" id="f_mls"></div>
+            <div class="field"><label>List Price</label><input type="number" id="f_price"></div>
+            <div class="field"><label>Beds</label><input type="number" id="f_beds"></div>
+            <div class="field"><label>Baths</label><input type="number" id="f_baths" step="0.5"></div>
+            <div class="field"><label>Square Feet</label><input type="number" id="f_sqft"></div>
+            <div class="field"><label>Year Built</label><input type="number" id="f_yearBuilt"></div>
+            <div class="field"><label>Days on Market</label><input type="number" id="f_dom"></div>
+            <div class="field"><label>True DOM (if re-listed)</label><input type="number" id="f_trueDom"></div>
+            <div class="field"><label>Status</label>
+              <select id="f_status">
+                <option value="active">Active</option>
+                <option value="bom">Back on Market</option>
+                <option value="price-cut">Price Reduced</option>
+                <option value="pending">Pending</option>
+              </select>
+            </div>
+            <div class="field"><label>Motivation Score (0-100)</label><input type="number" id="f_motivation" min="0" max="100"></div>
+            <div class="field"><label>Listing Agent</label><input type="text" id="f_listAgent"></div>
+            <div class="field"><label>Brokerage</label><input type="text" id="f_listBrokerage"></div>
+            <div class="field full"><label>Neighborhood</label><input type="text" id="f_neighborhood"></div>
+            <div class="field full"><label>Access / Showing Instructions</label><input type="text" id="f_access"></div>
+          </div>
+
+          <div class="sec-lbl">Intelligence Flags</div>
+          <div class="flags-list" id="flagsList"></div>
+          <button class="add-flag" onclick="addFlag()">+ Add flag</button>
+
+          <div class="sec-lbl">Agent Notes</div>
+          <div class="field"><textarea id="f_notes" rows="3" placeholder="Access notes, anything unusual…"></textarea></div>
+
+          <div class="action-row">
+            <button class="btn-add" onclick="addToQueue()">✅ Add to Tour Queue</button>
+            <button class="btn-json" onclick="showJson()" title="Export JSON">{ }</button>
+            <button class="btn-new" onclick="reset()">New</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOUR QUEUE -->
+  <div class="queue-panel">
+    <div class="queue-hdr">
+      <div class="queue-hl"><h3>Tour Queue</h3><span class="q-count" id="qCount">0</span></div>
+      <div class="q-actions">
+        <button class="qbtn sec" onclick="clearQueue()">Clear</button>
+        <button class="qbtn" onclick="exportTour()">Export for Dashboard →</button>
+      </div>
+    </div>
+    <div class="queue-body" id="queueBody">
+      <div class="q-empty"><p>No properties queued yet</p><span>Extract from MLS screenshots and add them to your tour.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- JSON MODAL -->
+<div class="modal-ov" id="jsonModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>PROPERTIES Array — Paste into Dashboard</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--midgray);margin-bottom:10px">Copy this and replace the PROPERTIES constant in your Agent Intelligence dashboard HTML.</p>
+      <div class="json-out" id="jsonOut"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="mbtn" onclick="copyJson()">📋 Copy to Clipboard</button>
+      <button class="mbtn sec" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let fileData=null,fileMime=null,selSrc='',extracted=null,queue=[],extractCount=0,confTotal=0;
+
+// DROP ZONE
+const dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)processFile(f)});
+function handleFile(e){const f=e.target.files[0];if(f)processFile(f)}
+
+function processFile(file){
+  const isImg=file.type.startsWith('image/'),isPdf=file.type==='application/pdf';
+  if(!isImg&&!isPdf){showToast('⚠️ Please upload an image or PDF');return}
+  fileMime=file.type;
+  const strip=document.getElementById('prevStrip');
+  const sz=(file.size/1024).toFixed(0)+' KB';
+  strip.innerHTML=isImg
+    ?`<img class="prev-thumb" id="prevThumb" src="" alt=""><div style="flex:1;min-width:0"><div class="prev-name">${file.name}</div><div class="prev-size">${sz}</div></div><button class="prev-clear" onclick="clearFile()">✕</button>`
+    :`<div class="prev-pdf">📄</div><div style="flex:1;min-width:0"><div class="prev-name">${file.name}</div><div class="prev-size">${sz}</div></div><button class="prev-clear" onclick="clearFile()">✕</button>`;
+  strip.classList.add('show');
+  const reader=new FileReader();
+  reader.onload=e=>{
+    fileData=e.target.result.split(',')[1];
+    if(isImg){
+      const pt=document.getElementById('prevThumb');if(pt)pt.src=e.target.result;
+      document.getElementById('imgEl').src=e.target.result;
+      document.getElementById('imgPrev').classList.add('show');
+    }
+    document.getElementById('extractBtn').disabled=false;
+  };
+  reader.readAsDataURL(file);
+  hideErr();
+}
+
+function clearFile(){
+  fileData=null;fileMime=null;
+  document.getElementById('prevStrip').classList.remove('show');
+  document.getElementById('imgPrev').classList.remove('show');
+  document.getElementById('extractBtn').disabled=true;
+  document.getElementById('fileInput').value='';
+}
+
+function setSrc(btn,src){
+  document.querySelectorAll('.src-pill').forEach(b=>b.classList.remove('on'));
+  selSrc=selSrc===src?'':src;
+  if(selSrc)btn.classList.add('on');
+}
+
+async function doExtract(){
+  if(!fileData)return;
+  document.getElementById('extractBtn').style.display='none';
+  document.getElementById('loadingEl').classList.add('show');
+  hideErr();
+  const steps=['ls0','ls1','ls2','ls3','ls4'];
+  const lbls=['Reading image content…','Extracting property fields…','Scoring seller motivation…','Generating intelligence flags…','Building property card…'];
+  let si=0;
+  const iv=setInterval(()=>{
+    if(si>0)document.getElementById(steps[si-1]).className='lstep done';
+    if(si<steps.length){document.getElementById(steps[si]).className='lstep active';document.getElementById('loadStatus').textContent=lbls[si];si++;}
+    else clearInterval(iv);
+  },800);
+
+  const srcHint=selSrc?`The screenshot is from ${selSrc.toUpperCase()}.`:'';
+  const prompt=`You are a real estate data extraction expert. Analyze this MLS listing image and extract all visible property data.
+
+${srcHint}
+
+Return ONLY valid JSON with this structure (null for missing fields):
+{
+  "address":"street address",
+  "city":"City, ST ZIP",
+  "mls":"MLS number",
+  "price":000000,
+  "origPrice":null,
+  "beds":0,
+  "baths":0.0,
+  "sqft":0,
+  "yearBuilt":0,
+  "lotSqft":null,
+  "ppsf":0,
+  "dom":0,
+  "trueDom":0,
+  "origListPrice":null,
+  "status":"active|bom|price-cut|pending",
+  "statusLabel":"Active|Back on Market|Price Reduced|Pending",
+  "motivation":0,
+  "motivationLabel":"HIGHLY MOTIVATED|MOTIVATED|MODERATE|STANDARD|FRESH LISTING",
+  "hoa":null,
+  "taxes":null,
+  "neighborhood":"area name",
+  "listAgent":"agent name",
+  "listBrokerage":"brokerage",
+  "access":"showing instructions",
+  "notes":"other notable info",
+  "flags":[{"t":"red|orange|green|blue","lbl":"Short label","sub":"One sentence"}],
+  "motFactors":[
+    {"l":"Days on Market (N)","pts":0,"max":30},
+    {"l":"Price Reductions (N)","pts":0,"max":25},
+    {"l":"Back on Market Events","pts":0,"max":20},
+    {"l":"Seller Occupancy Status","pts":0,"max":15},
+    {"l":"Listing Disclosures","pts":0,"max":10}
+  ],
+  "confidence":"high|medium|low",
+  "uncertainFields":["fieldnames"],
+  "extractionNotes":"brief note"
+}
+
+Motivation 0-100: DOM>90d=25pts, each price cut=8pts, BOM=20pts, non-occupancy=10pts, disclosure gaps=10pts. Generate 3-6 intelligence flags. red=serious risk, orange=verify, green=positive, blue=neutral info. Return ONLY JSON, no markdown.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:fileMime==='application/pdf'?'image/jpeg':fileMime,data:fileData}},
+          {type:'text',text:prompt}
+        ]}]
+      })
+    });
+    clearInterval(iv);
+    steps.forEach(s=>document.getElementById(s).className='lstep done');
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error?.message||'API error '+res.status);
+    const raw=data.content.find(b=>b.type==='text')?.text||'';
+    let parsed;
+    try{parsed=JSON.parse(raw.replace(/```json|```/g,'').trim())}
+    catch{throw new Error('Could not parse response. The image may not contain a clear MLS listing.')}
+    extracted=parsed;extractCount++;
+    const cn=parsed.confidence==='high'?95:parsed.confidence==='medium'?72:50;
+    confTotal+=cn;
+    setTimeout(()=>{
+      document.getElementById('loadingEl').classList.remove('show');
+      populateEditor(parsed);
+      document.getElementById('resultPanel').classList.add('show');
+      updateStats();
+      document.getElementById('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
+    },500);
+  }catch(err){
+    clearInterval(iv);
+    document.getElementById('loadingEl').classList.remove('show');
+    document.getElementById('extractBtn').style.display='flex';
+    showErr(err.message||'Extraction failed. Try a clearer screenshot.');
+  }
+}
+
+function populateEditor(d){
+  const badge=document.getElementById('confBadge');
+  badge.textContent=d.confidence==='high'?'High Confidence':d.confidence==='medium'?'Medium — Review Fields':'Low Confidence — Verify All';
+  badge.className='conf-badge '+(d.confidence==='high'?'conf-high':d.confidence==='medium'?'conf-med':'conf-low');
+  const mot=d.motivation||0;
+  const mc=mot>=70?'#b03025':mot>=50?'#c96b1a':'#236b3e';
+  const fp=(d.flags||[]).slice(0,3).map(f=>`<span class="ecf ecf-${f.t}">${f.lbl}</span>`).join('');
+  document.getElementById('ecCard').innerHTML=`
+    <div class="ec-addr">${d.address||'Address not detected'}</div>
+    <div class="ec-sub">${d.city||''}${d.mls?' · MLS #'+d.mls:''}${d.neighborhood?' · '+d.neighborhood:''}</div>
+    <div class="ec-price">${d.price?'$'+d.price.toLocaleString():'Price not found'}${d.origPrice?`<span class="was">$${d.origPrice.toLocaleString()}</span>`:''}</div>
+    <div class="ec-stats">
+      <div class="ec-stat"><div class="ec-sv">${d.beds??'?'}</div><div class="ec-sl">Beds</div></div>
+      <div class="ec-stat"><div class="ec-sv">${d.baths??'?'}</div><div class="ec-sl">Baths</div></div>
+      <div class="ec-stat"><div class="ec-sv">${d.sqft?d.sqft.toLocaleString():'?'}</div><div class="ec-sl">SqFt</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">
+      <span style="font-size:11px;color:var(--midgray);width:70px;flex-shrink:0">Motivation</span>
+      <div style="flex:1;height:6px;background:var(--g200);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${mot}%;background:${mc};border-radius:3px"></div>
+      </div>
+      <span style="font-size:12px;font-weight:800;color:${mc}">${mot}/100</span>
+    </div>
+    <div class="ec-flags">${fp}</div>
+    ${d.extractionNotes?`<div style="font-size:11px;color:var(--midgray);margin-top:7px;padding-top:7px;border-top:1px solid var(--g200);font-style:italic">${d.extractionNotes}</div>`:''}`;
+  const flds=['address','city','mls','price','beds','baths','sqft','yearBuilt','dom','listAgent','listBrokerage','neighborhood','access','notes'];
+  flds.forEach(f=>{const el=document.getElementById('f_'+f);if(el&&d[f]!=null){el.value=d[f];el.classList.toggle('unc',(d.uncertainFields||[]).includes(f))}});
+  document.getElementById('f_motivation').value=d.motivation??'';
+  document.getElementById('f_trueDom').value=d.trueDom??d.dom??'';
+  if(d.status){document.getElementById('f_status').value=d.status}
+  (d.uncertainFields||[]).forEach(f=>{
+    const el=document.getElementById('f_'+f);
+    if(el&&!el.parentNode.querySelector('.unc-hint')){
+      const h=document.createElement('div');h.className='unc-hint';h.textContent='⚠️ Claude was unsure — verify';
+      el.parentNode.appendChild(h);
+    }
+  });
+  const fl=document.getElementById('flagsList');fl.innerHTML='';
+  (d.flags||[]).forEach(f=>addFlagRow(f.t,f.lbl+(f.sub?' — '+f.sub:'')));
+}
+
+function addFlagRow(t='blue',txt=''){
+  const fl=document.getElementById('flagsList');
+  const row=document.createElement('div');row.className='flag-row';
+  row.innerHTML=`<select class="flag-sel"><option value="red" ${t==='red'?'selected':''}>🚨</option><option value="orange" ${t==='orange'?'selected':''}>⚠️</option><option value="green" ${t==='green'?'selected':''}>✅</option><option value="blue" ${t==='blue'?'selected':''}>ℹ️</option></select><input type="text" class="flag-inp" placeholder="Label — description" value="${txt.replace(/"/g,'&quot;')}"><button class="flag-rm" onclick="this.parentElement.remove()">✕</button>`;
+  fl.appendChild(row);
+}
+function addFlag(){addFlagRow();document.querySelector('.flag-row:last-child .flag-inp')?.focus()}
+
+function addToQueue(){
+  const flags=[];
+  document.querySelectorAll('.flag-row').forEach(row=>{
+    const t=row.querySelector('.flag-sel').value;
+    const raw=row.querySelector('.flag-inp').value.trim();
+    if(!raw)return;
+    const[lbl,...rest]=raw.split(' — ');
+    flags.push({t,lbl:lbl.trim(),sub:rest.join(' — ').trim()||lbl.trim()});
+  });
+  const price=parseInt(document.getElementById('f_price').value)||0;
+  const sqft=parseInt(document.getElementById('f_sqft').value)||1;
+  const prop={
+    id:Date.now(),stop:queue.length+1,
+    address:document.getElementById('f_address').value||'Unknown Address',
+    city:document.getElementById('f_city').value||'',
+    mls:document.getElementById('f_mls').value||'',
+    price,origPrice:extracted?.origPrice||null,
+    beds:parseFloat(document.getElementById('f_beds').value)||0,
+    baths:parseFloat(document.getElementById('f_baths').value)||0,
+    sqft,yearBuilt:parseInt(document.getElementById('f_yearBuilt').value)||0,
+    lotSqft:extracted?.lotSqft||null,
+    ppsf:Math.round(price/sqft),time:'TBD',
+    status:document.getElementById('f_status').value,
+    statusLabel:document.getElementById('f_status').options[document.getElementById('f_status').selectedIndex].text,
+    motivation:parseInt(document.getElementById('f_motivation').value)||0,
+    motivationLabel:motLabel(parseInt(document.getElementById('f_motivation').value)||0),
+    dom:parseInt(document.getElementById('f_dom').value)||0,
+    trueDom:parseInt(document.getElementById('f_trueDom').value)||parseInt(document.getElementById('f_dom').value)||0,
+    origListPrice:extracted?.origListPrice||null,
+    hoa:extracted?.hoa||null,taxes:extracted?.taxes||null,
+    neighborhood:document.getElementById('f_neighborhood').value||'',
+    listAgent:document.getElementById('f_listAgent').value||'',
+    listBrokerage:document.getElementById('f_listBrokerage').value||'',
+    access:document.getElementById('f_access').value||'',
+    lat:29.4241,lng:-98.4936,
+    flags,motFactors:extracted?.motFactors||[],comps:[],
+    notes:document.getElementById('f_notes').value||''
+  };
+  queue.push(prop);renderQueue();updateStats();
+  showToast(`✅ Stop ${prop.stop} added — ${prop.address}`);reset();
+}
+
+function motLabel(s){return s>=70?'HIGHLY MOTIVATED':s>=50?'MODERATE':s>=30?'STANDARD':'FRESH LISTING'}
+
+function renderQueue(){
+  document.getElementById('qCount').textContent=queue.length;
+  const body=document.getElementById('queueBody');
+  if(!queue.length){body.innerHTML=`<div class="q-empty"><p>No properties queued yet</p><span>Extract from MLS screenshots and add to your tour.</span></div>`;return}
+  body.innerHTML=`<div class="q-list">${queue.map(p=>`
+    <div class="q-item">
+      <div class="q-num">${p.stop}</div>
+      <div class="q-info">
+        <div class="q-addr">${p.address}<span class="qs qs-${p.status}">${p.statusLabel}</span></div>
+        <div class="q-meta">${p.city}${p.mls?' · MLS #'+p.mls:''} · ${p.beds}bd/${p.baths}ba · ${p.sqft.toLocaleString()} sqft · Motivation: ${p.motivation}</div>
+      </div>
+      <div class="q-price">$${p.price.toLocaleString()}</div>
+      <button class="q-rm" onclick="removeFromQueue(${p.id})">✕</button>
+    </div>`).join('')}</div>`;
+}
+
+function removeFromQueue(id){
+  queue=queue.filter(p=>p.id!==id);queue.forEach((p,i)=>p.stop=i+1);renderQueue();updateStats();
+}
+function clearQueue(){if(!queue.length)return;if(confirm('Clear all queued properties?')){queue=[];renderQueue();updateStats()}}
+
+function exportTour(){
+  if(!queue.length){showToast('⚠️ No properties in queue');return}
+  openJsonModal(queue);
+}
+
+function showJson(){
+  if(!extracted)return;
+  openJsonModal([{id:1,stop:1,...extracted,
+    address:document.getElementById('f_address').value,
+    city:document.getElementById('f_city').value,
+    price:parseInt(document.getElementById('f_price').value)||0
+  }]);
+}
+
+function openJsonModal(data){
+  const clean=data.map((p,i)=>{
+    const{id,...rest}=p;
+    return{id:i+1,stop:i+1,...rest,comps:rest.comps||[]};
+  });
+  document.getElementById('jsonOut').textContent=JSON.stringify(clean,null,2);
+  document.getElementById('jsonModal').classList.add('show');
+}
+function closeModal(){document.getElementById('jsonModal').classList.remove('show')}
+function copyJson(){
+  navigator.clipboard?.writeText(document.getElementById('jsonOut').textContent)
+    .then(()=>showToast('✅ Copied — paste into PROPERTIES array in dashboard'));
+}
+
+function updateStats(){
+  document.getElementById('sExtracted').textContent=extractCount;
+  document.getElementById('sQueued').textContent=queue.length;
+  document.getElementById('sConf').textContent=extractCount?Math.round(confTotal/extractCount)+'%':'—';
+}
+
+function reset(){
+  clearFile();
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('extractBtn').style.display='flex';
+  document.getElementById('extractBtn').disabled=true;
+  document.getElementById('loadingEl').classList.remove('show');
+  document.querySelectorAll('.src-pill').forEach(b=>b.classList.remove('on'));
+  selSrc='';extracted=null;
+  document.querySelectorAll('.lstep').forEach(s=>s.className='lstep');
+  document.getElementById('fileInput').value='';
+  hideErr();
+}
+
+function showErr(msg){const e=document.getElementById('errBox');document.getElementById('errMsg').textContent=msg;e.classList.add('show')}
+function hideErr(){document.getElementById('errBox').classList.remove('show')}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+</script>
+</body>
+</html>
